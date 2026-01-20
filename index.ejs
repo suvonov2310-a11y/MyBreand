@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SSH | Sherzod Suvonov</title>
+    <style>
+        :root { 
+            --accent: #00d2ff; 
+            --yellow: #ffcc00; 
+            --glass: rgba(255, 255, 255, 0.08); 
+            --bg-dark: rgba(0, 0, 0, 0.9);
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body {
+            margin: 0; font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(var(--bg-dark), var(--bg-dark)), 
+                        url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=1000');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: white; min-height: 100vh; line-height: 1.5;
+        }
+
+        /* --- NAVBAR --- */
+        header {
+            position: sticky; top: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px); padding: 12px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); z-index: 1000;
+        }
+
+        .ssh-box {
+            background: white; color: black; padding: 6px 14px; border-radius: 10px;
+            font-weight: 900; font-size: 20px; letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .live-wrap { display: flex; align-items: center; gap: 8px; }
+        .live-dot { 
+            width: 8px; height: 8px; background: #ff4b2b; border-radius: 50%; 
+            animation: blink 1s infinite; box-shadow: 0 0 10px #ff4b2b; 
+        }
+        
+        .lang-switcher { display: flex; background: rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 3px; }
+        .l-btn { 
+            padding: 6px 14px; border: none; background: none; color: #aaa; 
+            cursor: pointer; font-size: 11px; font-weight: bold; border-radius: 7px; transition: 0.3s; 
+        }
+        .l-btn.active { background: var(--accent); color: black; box-shadow: 0 0 10px var(--accent); }
+
+        .container { width: 92%; max-width: 500px; margin: 25px auto; }
+
+        /* --- PROFIL --- */
+        .profile { text-align: center; margin-bottom: 35px; }
+        .profile img { 
+            width: 120px; height: 120px; border-radius: 50%; border: 3px solid white; 
+            margin-bottom: 18px; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .uni-text { font-size: 12px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* --- INTERAKTIV TUGMALAR --- */
+        .s-btn, .card {
+            background: var(--glass); border-radius: 18px; 
+            text-decoration: none; color: white; border: 1px solid rgba(255,255,255,0.1); 
+            transition: all 0.2s ease-in-out; display: flex; align-items: center;
+        }
+
+        /* Hover: Kompyuterda ko'k neon nuri */
+        .s-btn:hover, .card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Active: Bosilganda SARIQ yonishi (Siz xohlagandek) */
+        .s-btn:active, .card:active {
+            background: var(--yellow) !important;
+            color: black !important;
+            border-color: var(--yellow);
+            transform: scale(0.96);
+            box-shadow: 0 0 30px rgba(255, 204, 0, 0.7);
+        }
+        
+        /* Bosilganda ichki matnlar qora bo'lishi uchun */
+        .s-btn:active, .card:active b, .card:active small { color: black !important; }
+
+        .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 30px; }
+        .s-btn { padding: 16px; justify-content: center; font-weight: 600; font-size: 14px; }
+
+        .section-title { font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
+        
+        .card { padding: 20px; margin-bottom: 15px; }
+        .card-emoji { font-size: 28px; margin-right: 18px; }
+        .card-info b { font-size: 18px; display: block; margin-bottom: 2px; }
+        .card-info small { color: #aaa; font-size: 12px; transition: 0.2s; }
+
+        /* --- YANGILIKLAR --- */
+        .news-box { 
+            background: rgba(255, 255, 255, 0.03); border-radius: 24px; padding: 22px; 
+            border: 1px solid rgba(255, 255, 255, 0.05); margin-top: 40px; 
+        }
+        .news-item { margin-bottom: 20px; border-left: 3px solid var(--accent); padding-left: 15px; }
+        .news-item:last-child { margin-bottom: 0; }
+        .news-item h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+        .news-item p { margin: 0; font-size: 12.5px; color: #888; }
+
+        footer { text-align: center; padding: 50px 20px; font-size: 11px; color: #444; letter-spacing: 1px; }
+
+        @keyframes blink { 50% { opacity: 0.3; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="ssh-box">SSH</div>
+        <div class="live-wrap">
+            <div class="live-dot"></div>
+            <span style="font-size: 10px; font-weight: 800; color: #ff4b2b;">LIVE</span>
+        </div>
+    </div>
+    <div class="lang-switcher">
+        <button class="l-btn active" onclick="changeLang('uz', this)">UZB</button>
+        <button class="l-btn" onclick="changeLang('ru', this)">RUS</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="profile">
+        <img src="/rasm.jpg" alt="Sherzod Suvonov">
+        <h1 style="margin: 0 0 8px; font-size: 26px; font-weight: 800;">Sherzod Suvonov</h1>
+        <p class="uni-text" id="uni-name">Tashkent State University of Economics</p>
+        <a href="tel:+998990165545" style="display: inline-block; color: #aaa; text-decoration: none; font-size: 14px; margin-top: 10px; transition: 0.3s;">
+            📞 +998 99 016 55 45
+        </a>
+    </div>
+
+    <div class="social-grid">
+        <a href="https://t.me/werrrzood" target="_blank" class="s-btn">✈️ Telegram</a>
+        <a href="https://instagram.com/werrrzood" target="_blank" class="s-btn">📸 Instagram</a>
+    </div>
+
+    <div class="section-title" id="proj-title">Loyihalar & Ijodlar</div>
+    <div class="projects">
+        <a href="https://suvonov2310-a11y.github.io/SWA/" target="_blank" class="card">
+            <span class="card-emoji">🎬</span>
+            <div class="card-info"><b id="swa-head">SWA Video Portal</b><small id="swa-desc">YouTube uslubidagi video platforma</small></div>
+        </a>
+        <a href="https://t.me/ChatAl_gptBot" target="_blank" class="card">
+            <span class="card-emoji">🤖</span>
+            <div class="card-info"><b id="bot-head">ChatAl GPT Bot</b><small id="bot-desc">Aqlli Sun'iy Intellekt boti</small></div>
+        </a>
+        <a href="https://werrrzood.onrender.com" target="_blank" class="card">
+            <span class="card-emoji">♟️</span>
+            <div class="card-info"><b id="game-head">Online Shashka</b><small id="game-desc">Multiplayer strategiya o'yini</small></div>
+        </a>
+    </div>
+
+    <div class="news-box">
+        <h3 style="margin: 0 0 20px; font-size: 16px; color: var(--accent);" id="news-title">IT O'zbekiston 2026</h3>
+        <div class="news-item">
+            <h4 id="n1-h">Raqamli iqtisodiyot strategiyasi</h4>
+            <p id="n1-p">2026-yilda O'zbekiston IT-xizmatlar eksportini 5 milliard dollarga yetkazishni maqsad qilgan.</p>
+        </div>
+        <div class="news-item">
+            <h4 id="n2-h">Sun'iy Intellekt milliy markazi</h4>
+            <p id="n2-p">Davlat boshqaruvi va ta'limda AI algoritmlari orqali samaradorlikni 40% ga oshirish rejalashtirilgan.</p>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 SSH PORTAL | BUILDING THE FUTURE
+    </footer>
+</div>
+
+<script>
+    const translations = {
+        uz: {
+            uni: "Tashkent State University of Economics",
+            proj: "Loyihalar & Ijodlar",
+            swa: "YouTube uslubidagi video platforma",
+            bot: "Aqlli Sun'iy Intellekt boti",
+            game: "Multiplayer strategiya o'yini",
+            news: "IT O'zbekiston 2026",
+            n1h: "Raqamli iqtisodiyot strategiyasi",
+            n1p: "2026-yilda O'zbekiston IT-xizmatlar eksportini 5 milliard dollarga yetkazishni maqsad qilgan.",
+            n2h: "Sun'iy Intellekt milliy markazi",
+            n2p: "Davlat boshqaruvi va ta'limda AI algoritmlari orqali samaradorlikni 40% ga oshirish rejalashtirilgan."
+        },
+        ru: {
+            uni: "Ташкентский Государственный Экономический Университет",
+            proj: "Проекты и Творчество",
+            swa: "Видеоплатформа в стиле YouTube",
+            bot: "Продвинутый ИИ помощник",
+            game: "Мультиплеерная стратегия",
+            news: "IT Узбекистан 2026",
+            n1h: "Стратегия цифровой экономики",
+            n1p: "К 2026 году Узбекистан планирует довести экспорт IT-услуг до 5 миллиардов долларов.",
+            n2h: "Национальный центр ИИ",
+            n2p: "Планируется повысить эффективность на 40% за счет внедрения ИИ в образование."
+        }
+    };
+
+    function changeLang(lang, btn) {
+        document.querySelectorAll('.l-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        document.getElementById('uni-name').innerText = translations[lang].uni;
+        document.getElementById('proj-title').innerText = translations[lang].proj;
+        document.getElementById('swa-desc').innerText = translations[lang].swa;
+        document.getElementById('bot-desc').innerText = translations[lang].bot;
+        document.getElementById('game-desc').innerText = translations[lang].game;
+        document.getElementById('news-title').innerText = translations[lang].news;
+        document.getElementById('n1-h').innerText = translations[lang].n1h;
+        document.getElementById('n1-p').innerText = translations[lang].n1p;
+        document.getElementById('n2-h').innerText = translations[lang].n2h;
+        document.getElementById('n2-p').innerText = translations[lang].n2p;
+    }
+</script>
+</body>
+</html>
